@@ -176,7 +176,14 @@ test("financial totals use the restored selection and existing Excel exporters u
 				return {...row, totalActual:include ? row.actual : null, totalPlan:include ? row.plan : null};
 			}),
 		});
-		const table = await window.money.mount.ready;
+		await window.money.mount.ready;
+	});
+	expect(await page.evaluate(() => {
+		const {totalActual, ratio} = window.money.mount.getTable().getCalcResults().bottom;
+		return [totalActual, ratio];
+	})).toEqual([14, 35]);
+	await page.evaluate(() => {
+		const table = window.money.mount.getTable();
 		table.selectRow("a");
 		window.money.widget.update(window.moneyRows(-2));
 	});
