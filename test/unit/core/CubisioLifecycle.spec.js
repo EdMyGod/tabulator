@@ -226,6 +226,19 @@ test("a replacement finishing after destroy does not affect a second widget", as
 	expect(two.getTable()).toBe(other);
 });
 
+test("generates local autoColumns when the first nonempty dataset arrives", async () => {
+	const {host, widget} = fixture([]);
+	const controller = mount(widget, host, {autoColumns:true, autoResize:false});
+	const table = await controller.ready;
+	expect(table.getColumns()).toHaveLength(0);
+	widget.update([{id:1, amount:42}]);
+	await eventually(() => table.getDataCount() === 1);
+	expect(table.getColumns().map(column => column.getField())).toEqual(["id", "amount"]);
+	widget.update([{id:2, amount:11, extra:"new field"}]);
+	await eventually(() => table.getData()[0]?.id === 2);
+	expect(table.getColumns().map(column => column.getField())).toEqual(["id", "amount"]);
+});
+
 test("normal Tabulator constructor uses its own data and still fires tableBuilt", async () => {
 	const {host} = fixture();
 	const table = new Tabulator(host, {...options, data:[{id:1, value:"regular"}]});

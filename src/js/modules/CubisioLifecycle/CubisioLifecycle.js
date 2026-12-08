@@ -213,18 +213,32 @@ class CubisioLifecycle{
 			phase = "replaceData";
 			const table = this.table;
 			const state = this.captureState(table);
+			const previousExpansion = this.expanded;
 			this.rememberExpansion(result.data, table.options);
+			if(table.options.autoColumns && !this.generatedColumns && result.data.length){
+				table.columnManager.generateColumnsFromRowData(result.data);
+				this.generatedColumns = true;
+			}
 			let loadFailed = false;
 			let loadError;
 			const fail = (error) => { loadFailed = true; loadError = error; };
+			this.loadErrorListener = fail;
 			table.on("dataLoadError", fail);
 			try{
 				await table.replaceData(result.data);
 				if(loadFailed){
 					throw loadError;
 				}
+			}catch(error){
+				if(!this.destroyed){
+					this.expanded = previousExpansion;
+				}
+				throw error;
 			}finally{
-				table.off("dataLoadError", fail);
+				if(this.loadErrorListener === fail){
+					table.off("dataLoadError", fail);
+					this.loadErrorListener = undefined;
+				}
 			}
 
 			if(this.destroyed){
@@ -332,6 +346,8 @@ class CubisioLifecycle{
 		this.resolveReady(undefined);
 
 		const table = this.table;
+		const loadErrorListener = this.loadErrorListener;
+		this.loadErrorListener = undefined;
 		this.host?.remove();
 		this.table = this.host = this.container = this.widget = this.pending = undefined;
 		this.options = this.tableOptions = this.observer = undefined;
@@ -343,6 +359,9 @@ class CubisioLifecycle{
 			queueMicrotask(() => {
 				table.off("tableBuilt", this.tableBuilt);
 				table.off("tableDestroyed", this.controller.destroy);
+				if(loadErrorListener){
+					table.off("dataLoadError", loadErrorListener);
+				}
 				if(!table.destroyed){
 					table.destroy();
 				}
