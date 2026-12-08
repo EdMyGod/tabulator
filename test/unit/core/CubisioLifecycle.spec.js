@@ -145,7 +145,10 @@ test("reports dataset, transform and replacement faults and recovers with fresh 
 		}
 		return rows.map(row => ({...row, value:context}));
 	});
-	const controller = mount(widget, host, options, {
+	const controller = mount(widget, host, {
+		...options,
+		columns:[{title:"Value", field:"value", headerMenu:[{label:"Action"}]}],
+	}, {
 		onError,
 		readContext: current => current.context,
 		transformData,
@@ -162,7 +165,9 @@ test("reports dataset, transform and replacement faults and recovers with fresh 
 	widget.update([{id:2}]);
 	const table = await controller.ready;
 	const title = host.querySelector(".tabulator-col-title");
-	expect(title.textContent).toBe("<b>Current</b>");
+	const menu = title.querySelector(".tabulator-header-popup-button");
+	expect(menu).not.toBeNull();
+	expect(title.lastChild.textContent).toBe("<b>Current</b>");
 	expect(title.querySelector("b")).toBeNull();
 
 	jest.spyOn(table, "replaceData").mockRejectedValueOnce(new Error("replace"));
@@ -170,7 +175,8 @@ test("reports dataset, transform and replacement faults and recovers with fresh 
 	await eventually(() => onError.mock.calls.length === 3);
 	widget.context = "Next";
 	widget.update([{id:4}]);
-	await eventually(() => table.getData()[0]?.value === "Next" && title.textContent === "Next");
+	await eventually(() => table.getData()[0]?.value === "Next" && title.lastChild.textContent === "Next");
+	expect(title.querySelector(".tabulator-header-popup-button")).toBe(menu);
 	expect(onError.mock.calls.map(([, detail]) => detail.phase)).toEqual(["read", "transform", "replaceData"]);
 });
 

@@ -298,12 +298,13 @@ export default class Column extends CoreFeature{
 	
 	setCubisioTitle(title){
 		this.cubisioTitle = title;
-		this.titleElement.textContent = title;
+		this._formatColumnHeaderTitle(this.titleElement, title);
 	}
 
 	_formatColumnHeaderTitle(el, title){
 		if(this.cubisioTitle !== undefined){
 			el.textContent = this.cubisioTitle;
+			this.dispatch("column-title-rendered", this, el);
 			return;
 		}
 
