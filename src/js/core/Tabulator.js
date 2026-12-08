@@ -21,6 +21,7 @@ import ModuleBinder from './tools/ModuleBinder.js';
 import OptionsList from './tools/OptionsList.js';
 
 import Alert from './tools/Alert.js';
+import cubisioMount from '../modules/CubisioLifecycle/CubisioLifecycle.js';
 import {cubisioMoneyColumn, cubisioDynamicPercentColumn, cubisioDynamicAbsoluteColumn, cubisioRatioPercentColumn} from './tools/CubisioColumns.js';
 
 class Tabulator extends ModuleBinder{
@@ -32,6 +33,10 @@ class Tabulator extends ModuleBinder{
 	static cubisioDynamicPercentColumn = cubisioDynamicPercentColumn;
 	static cubisioDynamicAbsoluteColumn = cubisioDynamicAbsoluteColumn;
 	static cubisioRatioPercentColumn = cubisioRatioPercentColumn;
+
+	static cubisioMount(widget, container, tableOptions, lifecycleOptions){
+		return cubisioMount(this, widget, container, tableOptions, lifecycleOptions);
+	}
 
 	static extendModule(){
 		Tabulator.initializeModuleBinder();
@@ -167,6 +172,10 @@ class Tabulator extends ModuleBinder{
 	
 	//create table
 	_create(){
+		if(this.destroyed){
+			return;
+		}
+
 		this.externalEvents.dispatch("tableBuilding");
 		this.eventBus.dispatch("table-building");
 		
@@ -180,8 +189,10 @@ class Tabulator extends ModuleBinder{
 		
 		this._loadInitialData()
 			.finally(() => {
-				this.eventBus.dispatch("table-initialized");
-				this.externalEvents.dispatch("tableBuilt");
+				if(!this.destroyed){
+					this.eventBus.dispatch("table-initialized");
+					this.externalEvents.dispatch("tableBuilt");
+				}
 			});	
 	}
 	

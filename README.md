@@ -38,6 +38,17 @@ Tabulator позволяет быстро создавать интеракти�
 
 ### Расчёты и выбор строк
 
+Commercial Support
+================================
+Tabulator is free and open source under the MIT license. If your organization runs Tabulator in production and needs more than community help, the maintainers offer paid support plans with response-time targets, priority bug fixes, security patches, long-term maintenance and sponsored feature development.
+
+See [Commercial Support](https://tabulator.info/commercial-support/) for plan details, or email [sales@tabulator.info](mailto:sales@tabulator.info).
+
+
+Newsletter
+================================
+Get new releases, features and tips from the Tabulator team by email: [subscribe to the Tabulator newsletter](https://tabulator.info/newsletter/subscribe/).
+
 Добавлен расчёт `selectedSum`: если строки выбраны, итог считается только по выбранным строкам; если выбор отсутствует — по всем строкам.
 
 Для пересчёта итогов после изменения выбора строк используется автоматический `recalc` при `rowSelected` и `rowDeselected`.
@@ -139,6 +150,16 @@ npm install tabulator-tables --save
 <script type="text/javascript" src="https://unpkg.com/tabulator-tables/dist/js/tabulator.min.js"></script>
 ```
 
+## HTML-виджеты Cubisio
+
+В версии `cubisio-6.7.1.1` (на основе Tabulator 6.7.1) метод `Tabulator.cubisioMount()` связывает локальную таблицу с обновлениями HTML-виджета. Адаптер ждёт появления контейнера и штатного события `tableBuilt`, обновляет данные через `replaceData()` и может сохранять раскрытие дерева и выделение по устойчивым ключам.
+
+[Справочник API, примеры HTML/CSS/JS и план пилота для Cubisio 2.0.61](docs/cubisio-lifecycle.md).
+
+Поддерживаемый режим адаптера — штатный Dataset (`getDataset()`). Фильтры и права источника применяет Cubisio; локальные фильтры Tabulator не публикуются на дашборд автоматически. Алиасы аргументов задаются в настройках HTML-виджета. Перед монтажом дождитесь загрузки JS и CSS форка; `cubisioMount` затем самостоятельно ожидает готовности контейнера и таблицы. Существующий способ `new Tabulator(...)` сохраняется.
+
+[Границы версии и отложенные исследования](docs/cubisio-roadmap.md).
+
 ## Сборка
 
 После изменений в исходниках выполните:
@@ -208,3 +229,13 @@ Tabulator.cubisioMoneyColumn(year + 1, "ЗБП_1год", {
 ```
 
 Процентная динамика рассчитывается как `(current / previous - 1) * 100`, абсолютная — как `current - previous`. Итоги автоматически считаются по выбранным строкам, если выбор есть, иначе по всем строкам текущего набора данных. При нулевой базе процентная динамика возвращает пустое значение.
+
+### Отношение показателей и экспорт
+
+```js
+Tabulator.cubisioRatioPercentColumn("Исполнение", "ratio", "actual", "plan")
+```
+
+Отношение в строке — `actual / plan * 100`; в итогах — отношение сумм, а не среднее процентов. Нулевая база даёт пустое значение. Положительное отношение выводится без знака `+`, с одним десятичным знаком. Динамика и отношение учитывают область расчёта Tabulator и выделение строк в ней. Чтобы пересчитывать итоги при изменении выделения, задайте `recalcOnRowSelection: true`. `bottomCalc: false` отключает итог для пресета. Для иерархии автор виджета определяет уровень расчёта и исключает повторный учёт агрегатов и деталей.
+
+Модифицированный экспорт доступен через `table.download("xlsxStyle", filename, options, range)` или `table.downloadExcelMod(filename, options, range)` при подключённой библиотеке XLSX. Это клиентская выгрузка; она не запрашивает незагруженные строки с сервера.

@@ -279,8 +279,30 @@ export default class SelectRow extends Module{
 		}
 	}
 
+	// Reapply only the matching keys after a Cubisio dataset replacement.
+	restoreSelection(rows){
+		const selected = [];
+		for(const row of rows){
+			if(this.table.destroyed){
+				return;
+			}
+			if(this.checkRowSelectability(row)){
+				const added = this._selectRow(row, true, false, true);
+				if(added){
+					selected.push(added);
+				}
+			}
+		}
+		if(this.table.options.recalcOnRowSelection && this.table.modExists("columnCalcs")){
+			this.table.modules.columnCalcs.recalcOnSelection();
+		}
+		if(selected.length){
+			this._rowSelectionChanged(false, selected);
+		}
+	}
+
 	//select an individual row
-	_selectRow(rowInfo, silent, force){
+	_selectRow(rowInfo, silent, force, restoring){
 		//handle max row count
 		if(!isNaN(this.table.options.selectableRows) && this.table.options.selectableRows !== true && !force){
 			if(this.selectedRows.length >= this.table.options.selectableRows){
@@ -308,13 +330,13 @@ export default class SelectRow extends Module{
 				
 				this.selectedRows.push(row);
 				
-				if(this.table.options.dataTreeSelectPropagate){
+				if(!restoring && this.table.options.dataTreeSelectPropagate){
 					this.childRowSelection(row, true);
 				}
 				
 				this.dispatchExternal("rowSelected", row.getComponent());
 				
-				if(this.table.options.recalcOnRowSelection && this.table.modExists("columnCalcs")){
+				if(!restoring && this.table.options.recalcOnRowSelection && this.table.modExists("columnCalcs")){
 				    this.table.modules.columnCalcs.recalcOnSelection();
 				}
 				

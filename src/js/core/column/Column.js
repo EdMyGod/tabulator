@@ -296,7 +296,18 @@ export default class Column extends CoreFeature{
 		return titleHolderElement;
 	}
 	
+	setCubisioTitle(title){
+		this.cubisioTitle = title;
+		this._formatColumnHeaderTitle(this.titleElement, title);
+	}
+
 	_formatColumnHeaderTitle(el, title){
+		if(this.cubisioTitle !== undefined){
+			el.textContent = this.cubisioTitle;
+			this.dispatch("column-title-rendered", this, el);
+			return;
+		}
+
 		var contents = this.chain("column-format", [this, title, el], null, () => {
 			return title;
 		});
@@ -316,6 +327,8 @@ export default class Column extends CoreFeature{
 			default:
 				el.innerHTML = contents;
 		}
+
+		this.dispatch("column-title-rendered", this, el);
 	}
 	
 	//build header element for column group
