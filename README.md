@@ -38,6 +38,17 @@ Tabulator позволяет быстро создавать интеракти�
 
 ### Расчёты и выбор строк
 
+Commercial Support
+================================
+Tabulator is free and open source under the MIT license. If your organization runs Tabulator in production and needs more than community help, the maintainers offer paid support plans with response-time targets, priority bug fixes, security patches, long-term maintenance and sponsored feature development.
+
+See [Commercial Support](https://tabulator.info/commercial-support/) for plan details, or email [sales@tabulator.info](mailto:sales@tabulator.info).
+
+
+Newsletter
+================================
+Get new releases, features and tips from the Tabulator team by email: [subscribe to the Tabulator newsletter](https://tabulator.info/newsletter/subscribe/).
+
 Добавлен расчёт `selectedSum`: если строки выбраны, итог считается только по выбранным строкам; если выбор отсутствует — по всем строкам.
 
 Для пересчёта итогов после изменения выбора строк используется автоматический `recalc` при `rowSelected` и `rowDeselected`.
