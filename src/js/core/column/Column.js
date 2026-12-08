@@ -296,7 +296,17 @@ export default class Column extends CoreFeature{
 		return titleHolderElement;
 	}
 	
+	setCubisioTitle(title){
+		this.cubisioTitle = title;
+		this.titleElement.textContent = title;
+	}
+
 	_formatColumnHeaderTitle(el, title){
+		if(this.cubisioTitle !== undefined){
+			el.textContent = this.cubisioTitle;
+			return;
+		}
+
 		var contents = this.chain("column-format", [this, title, el], null, () => {
 			return title;
 		});
