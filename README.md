@@ -150,6 +150,12 @@ npm install tabulator-tables --save
 <script type="text/javascript" src="https://unpkg.com/tabulator-tables/dist/js/tabulator.min.js"></script>
 ```
 
+## HTML-виджеты Cubisio
+
+В ветке `feature/cubisio-6.7.1.1` метод `Tabulator.cubisioMount()` связывает локальную таблицу с обновлениями HTML-виджета. Адаптер ждёт появления контейнера и штатного события `tableBuilt`, обновляет данные через `replaceData()` и может сохранять раскрытие дерева и выделение по устойчивым ключам.
+
+[Справочник API, примеры HTML/CSS/JS и план пилота для Cubisio 2.0.61](docs/cubisio-lifecycle.md).
+
 ## Сборка
 
 После изменений в исходниках выполните:
